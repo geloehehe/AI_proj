@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Request Anomaly Detection Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .anomalies-section {
+            padding: 30px;
+        }
+
+        .anomalies-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #667eea;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            color: #333;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .anomaly-row {
+            background: #fff5f5 !important;
+        }
+
+        .anomaly-row:hover {
+            background: #ffe0e0 !important;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-anomaly {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .badge-normal {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .confidence-high {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .confidence-medium {
+            color: #f57c00;
+            font-weight: bold;
+        }
+
+        .confidence-low {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .no-anomalies {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-anomalies .check-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .ratio-high {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .ratio-medium {
+            color: #f57c00;
+        }
+
+        .ratio-normal {
+            color: #2e7d32;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Stock Request Anomaly Detection</h1>
+            <p>Machine Learning-Based Analysis Report</p>
+        </div>
+
+        {% if error %}
+            <div class="error">
+                <strong>Error:</strong> {{ error }}
+            </div>
+        {% else %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Requests</h3>
+                    <div class="value">{{ stats.total_requests }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Anomalies Found</h3>
+                    <div class="value" style="color: #c62828;">{{ stats.total_anomalies }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Anomaly Rate</h3>
+                    <div class="value" style="color: #f57c00;">{{ stats.anomaly_percentage }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Unique Items</h3>
+                    <div class="value">{{ stats.unique_items }}</div>
+                </div>
+            </div>
+
+            <div class="anomalies-section">
+                <h2>🚨 Detected Anomalies</h2>
+
+                {% if anomalies %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item Name</th>
+                                <th>Available Stock</th>
+                                <th>Requested Qty</th>
+                                <th>Ratio</th>
+                                <th>Anomaly Score</th>
+                                <th>Confidence</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for anomaly in anomalies %}
+                                <tr class="anomaly-row">
+                                    <td><strong>{{ anomaly.id }}</strong></td>
+                                    <td>{{ anomaly.item_name }}</td>
+                                    <td>{{ anomaly.available_stock }}</td>
+                                    <td><strong>{{ anomaly.requested_quantity }}</strong></td>
+                                    <td>
+                                        {% if anomaly.ratio > 2 %}
+                                            <span class="ratio-high">{{ anomaly.ratio|floatformat:2 }}x</span>
+                                        {% elif anomaly.ratio > 1 %}
+                                            <span class="ratio-medium">{{ anomaly.ratio|floatformat:2 }}x</span>
+                                        {% else %}
+                                            <span class="ratio-normal">{{ anomaly.ratio|floatformat:2 }}x</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ anomaly.anomaly_score }}</td>
+                                    <td>
+                                        {% if anomaly.confidence >= "70%" %}
+                                            <span class="confidence-high">{{ anomaly.confidence }}</span>
+                                        {% elif anomaly.confidence >= "60%" %}
+                                            <span class="confidence-medium">{{ anomaly.confidence }}</span>
+                                        {% else %}
+                                            <span class="confidence-low">{{ anomaly.confidence }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="badge badge-anomaly">🚨 ANOMALY</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="no-anomalies">
+                        <div class="check-icon">✅</div>
+                        <h3>No Anomalies Detected!</h3>
+                        <p>All {{ stats.total_requests }} stock requests appear normal.</p>
+                    </div>
+                {% endif %}
+
+                <h2 style="margin-top: 40px;">📊 All Stock Requests</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Item Name</th>
+                            <th>Available Stock</th>
+                            <th>Requested Qty</th>
+                            <th>Ratio</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in all_requests %}
+                            <tr {% if req.is_anomaly %}class="anomaly-row"{% endif %}>
+                                <td>{{ req.id }}</td>
+                                <td>{{ req.item_name }}</td>
+                                <td>{{ req.available_stock }}</td>
+                                <td>{{ req.requested_quantity }}</td>
+                                <td>
+                                    {% if req.ratio > 2 %}
+                                        <span class="ratio-high">{{ req.ratio|floatformat:2 }}x</span>
+                                    {% elif req.ratio > 1 %}
+                                        <span class="ratio-medium">{{ req.ratio|floatformat:2 }}x</span>
+                                    {% else %}
+                                        <span class="ratio-normal">{{ req.ratio|floatformat:2 }}x</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if req.is_anomaly %}
+                                        <span class="badge badge-anomaly">🚨 ANOMALY</span>
+                                    {% else %}
+                                        <span class="badge badge-normal">✅ NORMAL</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <div class="footer">
+            <p>🤖 Powered by Isolation Forest ML • Real-time Anomaly Detection</p>
+        </div>
+    </div>
+</body>
+</html>

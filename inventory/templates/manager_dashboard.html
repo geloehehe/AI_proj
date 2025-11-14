@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manager Dashboard</title>
+</head>
+<body>
+    <h1>Manager Dashboard</h1>
+    <h3>Pending Approval Requests</h3>
+
+    {% if requests %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Requested Quantity</th>
+                <th>Available Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.id }}</td>
+                <td>{{ req.item_name }}</td>
+                <td>{{ req.requested_quantity }}</td>
+                <td>{{ req.available_stock }}</td>
+                <td>{{ req.status }}</td>
+                <td>
+                    <a href="{% url 'approve_request' req.id %}">✅ Approve</a> |
+                    <a href="{% url 'reject_request' req.id %}">❌ Reject</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No pending requests.</p>
+    {% endif %}
+
+    <hr>
+    <a href="{% url 'stock_request' %}">← Back to Request Form</a>
+</body>
+</html>

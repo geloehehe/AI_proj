@@ -1,0 +1,7 @@
+item_name,available_stock,requested_quantity,approved
+Shampoo,200,150,1
+Shampoo,200,201,0
+Soap,500,480,1
+Soap,500,600,0
+Conditioner,300,250,1
+Conditioner,300,400,0
